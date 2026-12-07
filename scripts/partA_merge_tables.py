@@ -4,7 +4,7 @@ train = pd.read_csv("data/train_imputed.csv")
 rest = pd.read_csv("data/restaurants.csv")
 cust = pd.read_csv("data/customers.csv")
 
-m = train.merge(rest, on="restaurant_id", how="____", indicator="_merge_restaurant")
+m = train.merge(rest, on="restaurant_id", how="left", indicator="_merge_restaurant")
 m = m.merge(cust.drop(columns=["city"]), on="customer_id", how="left", indicator="_merge_customer")
 assert (m["_merge_restaurant"] != "left_only").all()
 assert (m["_merge_customer"] != "left_only").all()
