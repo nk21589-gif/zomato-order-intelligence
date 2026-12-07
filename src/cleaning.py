@@ -44,3 +44,18 @@ def clean_orders(df):
     log.append({"step": "4. remove impossible values (items=0, distance<0)", "rows": len(d), "missing_cells": missing_cells(d)})
 
     return d, log
+
+CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"]
+
+
+def check_clean(d):
+    """Plain assertions that fail loudly if the cleaning missed something."""
+    assert not d.duplicated().any(), "duplicate rows remain"
+    assert set(d["city"].unique()) == set(CITIES), "unexpected city names"
+    assert (d["items"] >= 1).all(), "items < 1 present"
+    assert (d["distance_km"].dropna() > 0).all(), "non-positive distance present"
+    assert d["order_ts"].notna().all(), "unparsed timestamps"
+    assert d["order_ts"].min() >= pd.Timestamp("2026-01-01 00:00"), "timestamp before window"
+    assert d["order_ts"].max() <= pd.Timestamp("2026-04-30 23:59"), "timestamp after window"
+    assert pd.api.types.is_numeric_dtype(d["order_value_inr"]), "order_value_inr not numeric"
+    return True
