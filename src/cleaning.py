@@ -17,4 +17,12 @@ def clean_orders(df):
     d = d.drop_duplicates(keep="first").reset_index(drop=True)
     log.append({"step": "1. remove exact duplicates", "rows": len(d), "missing_cells": missing_cells(d)})
 
+    # step 2: standardise strings
+    for c in ["city", "weather", "payment_mode"]:
+        d[c] = d[c].astype(str).str.strip()
+    d["city"] = d["city"].str.title()
+    d["city"] = d["city"].replace({"Bangalore": "Bengaluru"})
+    d["weather"] = d["weather"].replace({"NA": np.nan})
+    log.append({"step": "2. standardise strings (NA -> missing)", "rows": len(d), "missing_cells": missing_cells(d)})
+
     return d, log
