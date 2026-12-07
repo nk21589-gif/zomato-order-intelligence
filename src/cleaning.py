@@ -73,3 +73,18 @@ def flag_outliers(train, test):
             (part["order_value_inr"] < lower) | (part["order_value_inr"] > upper)
         ).astype(int)
     return train, test, {"q1": q1, "q3": q3, "lower": lower, "upper": upper}
+
+def impute_train_test(train, test):
+    """Medians and mode learned on the training set, applied to both sets."""
+    train = train.copy()
+    test = test.copy()
+    fill = {}
+    for c in ["distance_km", "prep_time_min", "rider_load"]:
+        fill[c] = float(train[c].median())
+    fill["weather"] = train["weather"].mode().iloc[0]
+    for part in (train, test):
+        for c, value in fill.items():
+            part[c] = part[c].fillna(value)
+    for part in (train, test):
+        assert part[MISS_COLS].isna().sum().sum() == 0, "missing values remain"
+    return train, test, fill
