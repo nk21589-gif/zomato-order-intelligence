@@ -25,4 +25,17 @@ def clean_orders(df):
     d["weather"] = d["weather"].replace({"NA": np.nan})
     log.append({"step": "2. standardise strings (NA -> missing)", "rows": len(d), "missing_cells": missing_cells(d)})
 
+    # step 3: correct types
+    v = d["order_value_inr"].astype(str)
+    v = v.str.replace("INR", "", regex=False).str.replace(",", "", regex=False).str.strip()
+    d["order_value_inr"] = v.astype(float)
+
+    ts = d["order_ts"].astype(str).str.strip()
+    is_iso = ts.str.match(r"^\d{4}-\d{2}-\d{2} ")          # year-first rows
+    parsed = pd.Series(pd.NaT, index=ts.index, dtype="datetime64[us]")
+    parsed[is_iso] = pd.to_datetime(ts[is_iso], format="%Y-%m-%d %H:%M")
+    parsed[~is_iso] = pd.to_datetime(ts[~is_iso], format="%d/%m/%Y %H:%M")
+    d["order_ts"] = parsed
+    log.append({"step": "3. correct types (value -> float, ts -> datetime)", "rows": len(d), "missing_cells": missing_cells(d)})
+
     return d, log
