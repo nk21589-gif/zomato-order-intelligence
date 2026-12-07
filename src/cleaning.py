@@ -59,3 +59,17 @@ def check_clean(d):
     assert d["order_ts"].max() <= pd.Timestamp("2026-04-30 23:59"), "timestamp after window"
     assert pd.api.types.is_numeric_dtype(d["order_value_inr"]), "order_value_inr not numeric"
     return True
+
+def flag_outliers(train, test):
+    """IQR fences learned on the training set, applied to both sets."""
+    q1, q3 = train["order_value_inr"].quantile([0.25, 0.75])
+    iqr = q3 - q1
+    lower = q1 - 1.5 * iqr
+    upper = q3 + 1.5 * iqr
+    train = train.copy()
+    test = test.copy()
+    for part in (train, test):
+        part["is_value_outlier"] = (
+            (part["order_value_inr"] < lower) | (part["order_value_inr"] > upper)
+        ).astype(int)
+    return train, test, {"q1": q1, "q3": q3, "lower": lower, "upper": upper}
