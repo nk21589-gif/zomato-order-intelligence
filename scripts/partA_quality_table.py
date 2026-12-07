@@ -17,7 +17,11 @@ consistency = int(
     + r["order_value_inr"].astype(str).str.startswith("INR").sum()
 )
 
-ts = pd.to_datetime(r["order_ts"].astype(str).str.strip(), format="mixed", dayfirst=False)
+s = r["order_ts"].astype(str).str.strip()
+iso = s.str.match(r"^\d{4}-\d{2}-\d{2} ")
+ts = pd.Series(pd.NaT, index=s.index, dtype="datetime64[us]")
+ts[iso] = pd.to_datetime(s[iso], format="%Y-%m-%d %H:%M")
+ts[~iso] = pd.to_datetime(s[~iso], format="%d/%m/%Y %H:%M")
 timeliness = int(((ts < "2026-01-01") | (ts > "2026-04-30 23:59")).sum())
 
 table = pd.DataFrame({
