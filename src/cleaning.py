@@ -38,4 +38,9 @@ def clean_orders(df):
     d["order_ts"] = parsed
     log.append({"step": "3. correct types (value -> float, ts -> datetime)", "rows": len(d), "missing_cells": missing_cells(d)})
 
+    # step 4: remove impossible values (extreme baskets are kept on purpose)
+    bad = (d["items"] == 0) | (d["distance_km"] < 0)
+    d = d.loc[~bad].reset_index(drop=True)
+    log.append({"step": "4. remove impossible values (items=0, distance<0)", "rows": len(d), "missing_cells": missing_cells(d)})
+
     return d, log
