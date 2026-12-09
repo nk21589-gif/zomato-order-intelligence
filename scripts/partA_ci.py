@@ -7,7 +7,7 @@ x = train["delivery_time_min"].to_numpy()
 n = len(x)
 mean = x.mean()
 s = x.std(ddof=1)
-half = 95 * s / np.sqrt(n)
+half = 1.96 * s / np.sqrt(n)
 low, high = mean - half, mean + half
 
 print("n = %d, mean = %.3f, s = %.3f" % (n, mean, s))
