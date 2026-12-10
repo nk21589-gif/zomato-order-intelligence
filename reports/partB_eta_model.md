@@ -1,3 +1,4 @@
+
 \# Part B, Stage 1 - Delivery-time (ETA) regression
 
 
@@ -55,4 +56,27 @@ A column may be a model input only if its value is already known when the estima
 | refund\_issued | EXCLUDE | Recorded after the outcome |
 
 | is\_value\_outlier | EXCLUDE | Part A bookkeeping flag derived from order value |
+
+
+## 3. Model comparison (five-fold cross-validation on training data)
+
+Each model was fitted inside the same pipeline (feature function, scaling, one-hot encoding, then the model). Model settings were chosen by cross-validation on the training set only. The test RMSE is shown for comparison and was not used to choose.
+
+| model | CV RMSE | test RMSE | chosen setting |
+| --- | --- | --- | --- |
+| linear | 5.413 | 5.591 | default |
+| ridge | 5.413 | 5.591 | alpha = 1 |
+| lasso | 5.411 | 5.584 | alpha = 0.01 |
+| knn | 7.365 | 7.462 | n_neighbors = 15 |
+| random_forest | 5.887 | 5.988 | default |
+| xgboost | 5.518 | 5.693 | max_depth = 2 |
+
+Chosen model: **lasso** (lowest CV RMSE). Test RMSE 5.584 minutes against the target of 10.325 minutes, so the 30 percent reduction over the baseline (14.750) is met.
+
+**Your interpretation (write 3 to 5 sentences in your own words):**
+- Why are linear, ridge and lasso almost tied?
+- Why did kNN and the random forest do worse?
+- What do the residuals show about medium-distance orders and Pune?
+
+The saved model is `models/eta_pipeline.joblib`. Library versions are pinned in `requirements.txt`; small differences in the last decimal place can come from different library versions.
 
