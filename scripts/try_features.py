@@ -1,7 +1,7 @@
 import pandas as pd
 from src.features import build_features, get_freq_counts
 
-train = pd.read_csv("data/train.csv")
+train = pd.read_csv("data/train_imputed.csv")
 fc = get_freq_counts(train)
 X = build_features(train, fc)
 
