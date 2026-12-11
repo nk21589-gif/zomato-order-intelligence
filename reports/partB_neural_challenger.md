@@ -48,13 +48,7 @@ Logistic regression numbers are from the Stage 2 evaluation at threshold 0.12. N
 
 
 
-**Recommendation (## Recommendation**
 
+## Recommendation
 
-
-**## Recommendation**
-
-
-
-**Logistic regression achieves a higher test PR-AUC (0.330 against 0.293) and a marginally lower expected cost (INR 5,242.5 against INR 5,286.4 per 1,000 orders). The cost difference is small, so the accuracy case rests mainly on PR-AUC. Interpretability favours the logistic model, because its coefficients and SHAP values explain each prediction, while the network has no comparable explanation. The logistic model is also a small set of weights that runs instantly on a CPU, whereas the network needs a framework and more memory. I recommend serving the logistic regression model and keeping the network as a challenger, to be re-compared when more data or richer features are available.**
-
+Logistic regression achieves a higher test PR-AUC (0.330 against 0.293) and a marginally lower expected cost (INR 5,242.5 against INR 5,286.4 per 1,000 orders). The cost difference is small, so the accuracy case rests mainly on PR-AUC. Interpretability favours the logistic model, because its coefficients and SHAP values explain each prediction, while the network has no comparable explanation. The logistic model is also a small set of weights that runs instantly on a CPU, whereas the network needs a framework and more memory. I recommend serving the logistic regression model and keeping the network as a challenger, to be re-compared when more data or richer features are available.
