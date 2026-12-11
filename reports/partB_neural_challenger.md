@@ -1,4 +1,4 @@
-# Part B, Stage 3 - neural-network challenger (training log)
+﻿# Part B, Stage 3 - neural-network challenger (training log)
 
 Stopped at epoch 21; best epoch 13 (validation PR-AUC 0.2763). Chosen threshold 0.66.
 
@@ -30,7 +30,7 @@ Stopped at epoch 21; best epoch 13 (validation PR-AUC 0.2763). Chosen threshold 
 
 
 
-\## Comparison on the test set (task 21)
+## Comparison on the test set (task 21)
 
 
 
@@ -48,5 +48,6 @@ Logistic regression numbers are from the Stage 2 evaluation at threshold 0.12. N
 
 
 
-\*\*Recommendation (at most 150 words, your own words):\*\* cover accuracy, interpretability and operating cost, then state which model to serve and why.
+**Recommendation (at most 150 words, your own words):** cover accuracy, interpretability and operating cost, then state which model to serve and why.
+
 

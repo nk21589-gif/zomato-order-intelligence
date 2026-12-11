@@ -1,8 +1,8 @@
-\# Part B, Stage 2 - Cancellation-risk classifier
+﻿# Part B, Stage 2 - Cancellation-risk classifier
 
 
 
-\## 1. Framing and imbalance
+## 1. Framing and imbalance
 
 
 
@@ -14,7 +14,7 @@ Business costs (from the brief): a missed cancellation costs INR 120, a false al
 
 
 
-\## 2. Features and leakage
+## 2. Features and leakage
 
 
 
@@ -22,7 +22,7 @@ The same leak-free feature set as Stage 1 is used. `refund\_issued`, `delivery\_
 
 
 
-\## 3. Model comparison (5-fold stratified CV on training data)
+## 3. Model comparison (5-fold stratified CV on training data)
 
 
 
@@ -42,11 +42,11 @@ Chosen: logistic regression with no resampling (highest CV PR-AUC). The differen
 
 
 
-\*\*\[your words]:\*\* one or two sentences on what the three results mean.
+**[your words]:** one or two sentences on what the three results mean.
 
 
 
-\## 4. Decision tree (pruning)
+## 4. Decision tree (pruning)
 
 
 
@@ -64,15 +64,15 @@ The root Gini impurity was checked by hand: 0.122291610, matching the library.
 
 
 
-\*\*\[your words]:\*\* why the unpruned tree overfits, and what the pruned tree trades away.
+**[your words]:** why the unpruned tree overfits, and what the pruned tree trades away.
 
 
 
-\## 5. Threshold by business cost
+## 5. Threshold by business cost
 
 
 
-The threshold was chosen on training out-of-fold probabilities by sweeping 0.05 to 0.95 in steps of 0.01. The lowest cost is at \*\*0.12\*\*, which is close to the theoretical 15 / (120 + 15) = 0.111.
+The threshold was chosen on training out-of-fold probabilities by sweeping 0.05 to 0.95 in steps of 0.01. The lowest cost is at **0.12**, which is close to the theoretical 15 / (120 + 15) = 0.111.
 
 
 
@@ -92,7 +92,7 @@ The chosen threshold reduces expected cost by about one third compared with flag
 
 
 
-\## 6. Evaluation at threshold 0.12 (test set)
+## 6. Evaluation at threshold 0.12 (test set)
 
 
 
@@ -110,11 +110,11 @@ Precision 0.2464, recall 0.5414, F1 0.3386. A hand computation from the four cel
 
 
 
-\*\*\[your words]:\*\* explain the trade-off between catching 85 of 157 cancellations and making 260 false alarms.
+**[your words]:** explain the trade-off between catching 85 of 157 cancellations and making 260 false alarms.
 
 
 
-\## 7. Explanation (SHAP)
+## 7. Explanation (SHAP)
 
 
 
@@ -122,9 +122,10 @@ Top features by mean absolute SHAP value (log-odds): rider load (0.455), items (
 
 
 
-\## 8. Artefacts
+## 8. Artefacts
 
 
 
 `models/cancel\_pipeline.joblib` (the fitted pipeline, first step `build\_features`) and `models/cancel\_threshold.json` (threshold 0.12, with the costs and how it was selected).
+
 

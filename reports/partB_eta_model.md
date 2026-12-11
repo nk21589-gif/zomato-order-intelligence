@@ -1,9 +1,9 @@
+﻿
+# Part B, Stage 1 - Delivery-time (ETA) regression
 
-\# Part B, Stage 1 - Delivery-time (ETA) regression
 
 
-
-\## 1. Problem framing
+## 1. Problem framing
 
 
 
@@ -11,7 +11,7 @@ Business brief: show customers a delivery-time estimate they can trust. Machine-
 
 
 
-\## 2. Leakage register
+## 2. Leakage register
 
 
 
@@ -79,4 +79,5 @@ Chosen model: **lasso** (lowest CV RMSE). Test RMSE 5.584 minutes against the ta
 - What do the residuals show about medium-distance orders and Pune?
 
 The saved model is `models/eta_pipeline.joblib`. Library versions are pinned in `requirements.txt`; small differences in the last decimal place can come from different library versions.
+
 
