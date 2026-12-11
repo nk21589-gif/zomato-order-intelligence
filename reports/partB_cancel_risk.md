@@ -42,7 +42,7 @@ Chosen: logistic regression with no resampling (highest CV PR-AUC). The differen
 
 
 
-**[your words]:** one or two sentences on what the three results mean.
+**[No resampling gives the highest CV PR-AUC (0.2607). Class weights (0.2495) and SMOTE (0.2496) are slightly lower, but the differences fall within one fold standard deviation, so resampling did not clearly help.]:** one or two sentences on what the three results mean.
 
 
 
@@ -64,7 +64,7 @@ The root Gini impurity was checked by hand: 0.122291610, matching the library.
 
 
 
-**[your words]:** why the unpruned tree overfits, and what the pruned tree trades away.
+**[The unpruned tree memorises the training data (train PR-AUC 1.00) and falls to 0.074 on test, near the no-skill floor of 0.066. Pruning closes the gap, but its test score (0.208) is below the logistic model's (0.330), so accuracy is traded for rules people can read.]:** why the unpruned tree overfits, and what the pruned tree trades away.
 
 
 
@@ -110,7 +110,7 @@ Precision 0.2464, recall 0.5414, F1 0.3386. A hand computation from the four cel
 
 
 
-**[your words]:** explain the trade-off between catching 85 of 157 cancellations and making 260 false alarms.
+**[At threshold 0.12 the model catches 85 of 157 cancellations and flags 260 orders that would have completed. This is intended, because a missed cancellation costs INR 120 and a false alarm costs INR 15, so this threshold gives the lowest expected cost among the values tested.]:** explain the trade-off between catching 85 of 157 cancellations and making 260 false alarms.
 
 
 
