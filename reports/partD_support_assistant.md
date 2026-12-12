@@ -1,4 +1,4 @@
-\## 1. Ticket triage
+﻿\## 1. Ticket triage
 
 
 
@@ -34,8 +34,8 @@ Documents were indexed as "<doc_id>: <text>". The dense retriever uses TF-IDF wi
 Three questions are missed by every retriever (rank "miss" in the top 10).
 
 **Failure analysis.**
-- Question 5 ("The delivery partner is not picking up calls", expected ZPOL-DL-02): [your sentence on the cause]
-- Question 8 ("I want all my personal data erased", expected ZPOL-AC-01): [your sentence on the cause]
-- Question 10 ("The dal was spoiled, until when can I complain?", expected ZPOL-QL-01): [your sentence on the cause]
+- Question 5 ("The delivery partner is not picking up calls", expected ZPOL-DL-02): The question says partner and calls where the policy says rider and reached, so the two share no words and the retriever cannot connect them. This is a vocabulary mismatch, which keyword and TF-IDF methods cannot bridge.
+- Question 8 ("I want all my personal data erased", expected ZPOL-AC-01): The question asks to erase personal data, but the policy describes an account deletion request, so the shared meaning is hidden behind different words.
+- Question 10 ("The dal was spoiled, until when can I complain?", expected ZPOL-QL-01): The question says complain where the policy says complaints, and spoiled does not appear in the policy at all, so a stemmer would fix only one of the two mismatches.
 
-**Re-ranking.** [One or two sentences on why the stand-in re-ranker lowered the rank of questions 1 and 7.]
+**Re-ranking.** The stand-in re-ranker counts shared query words, so a document that shares only generic words such as order can overtake the correct policy. Word overlap is too blunt to judge relevance on short policies.
