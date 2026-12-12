@@ -122,3 +122,23 @@ On the cleaned orders (11,960 rows, training and test together, median imputatio
 
 \*\*Deployment recommendation.\*\* We should deploy the isolation forest at contamination 0.01 for anomaly detection. In the evaluation table, it achieves an F1 score of 0.975 with only 3 false alarms and 3 missed anomalies, the most balanced trade-off across methods. Both z-score failure conditions are present here. Strong skew is clear from a skewness of 10.46, and the anomalies themselves inflate the mean to 1,019 (versus a median near 710) and the standard deviation to 2,722, which is masking. The injected baskets still exceed the cutoff of about 9,180, but moderate anomalies could slip past in production. Using five features together, without assuming a distribution shape, makes the isolation forest the safer choice, and choosing its contamination setting controls how many orders are flagged.
 
+## 5. Item-based restaurant recommender
+
+**Sparsity.** The rating matrix has 19,694 ratings over 2,996 users and 80 restaurants, so 91.8 percent of user-restaurant pairs are empty.
+
+**Method.** Ratings were split 80/20 at random (seed 42). The user-restaurant matrix and each user's mean were fitted on the 80 percent training part, the ratings were mean-centred per user (unrated entries count as 0), and item-item cosine similarity was computed between restaurant columns. To predict a rating, the predictor takes the (at most) 10 rated restaurants with the highest positive similarity to the target restaurant, and returns the user's mean plus the similarity-weighted sum of their centred ratings, divided by the sum of absolute similarities. If no positive neighbour exists, it returns the user's mean; if the user has no training rating, it returns the global training mean.
+
+**Test RMSE.** The global-mean predictor gives 1.1938 and the item-based predictor gives 1.0162, so the item-based predictor is lower.
+
+**Why.** [Your sentence: explain in one or two sentences why the item-based predictor beats the global mean, using the 91.8 percent sparsity figure.]
+
+**Top-5 recommendations** (refitted on all ratings; restaurants the user has already rated are excluded):
+
+| User | Rank 1 | Rank 2 | Rank 3 | Rank 4 | Rank 5 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 71 (2.469) | 58 (2.344) | 56 (2.289) | 46 (2.282) | 6 (2.279) |
+| 2 | 42 (4.782) | 68 (4.724) | 10 (4.699) | 8 (4.680) | 59 (4.645) |
+| 3 | 1 (4.000) | 11 (4.000) | 12 (4.000) | 13 (4.000) | 14 (4.000) |
+
+Each cell shows the restaurant id and its predicted rating. User 3's five predictions are all 4.000 because none of the restaurants they rated has a positive-similarity neighbour, so the predictor falls back to the user's own mean, and ties are ordered by restaurant id. [Add one sentence explaining why this happens and what it means for the recommendations.]
+
