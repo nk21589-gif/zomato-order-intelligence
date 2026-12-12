@@ -1,8 +1,8 @@
-\# Part C - Customer segmentation, anomaly detection and recommendation
+﻿# Part C - Customer segmentation, anomaly detection and recommendation
 
 
 
-\## 1. Choosing K (K-Means, standardised features, 10 initialisations, seed 42)
+## 1. Choosing K (K-Means, standardised features, 10 initialisations, seed 42)
 
 
 
@@ -28,7 +28,7 @@ WCSS falls steeply up to K = 3 and only gradually after it, so the elbow is at K
 
 
 
-\## 2. Segment profiles (unscaled means)
+## 2. Segment profiles (unscaled means)
 
 
 
@@ -44,17 +44,17 @@ WCSS falls steeply up to K = 3 and only gradually after it, so the elbow is at K
 
 
 
-\*\*Actions\*\*
+**Actions**
 
-\- Late-night big spenders: offer premium late-night bundles, and confirm the address for late orders, since riders call after 11 pm under the safety rule.
+- Late-night big spenders: offer premium late-night bundles, and confirm the address for late orders, since riders call after 11 pm under the safety rule.
 
-\- Occasional light users: send a first-order reactivation offer with a modest discount after a period of inactivity.
+- Occasional light users: send a first-order reactivation offer with a modest discount after a period of inactivity.
 
-\- Frequent promo-driven users: move them from discounts to a loyalty tier that rewards frequency, such as free delivery above a basket threshold.
+- Frequent promo-driven users: move them from discounts to a loyalty tier that rewards frequency, such as free delivery above a basket threshold.
 
 
 
-\## 3. PCA on the four standardised features
+## 3. PCA on the four standardised features
 
 
 
@@ -92,11 +92,11 @@ Two-dimensional centroid coordinates:
 
 
 
-\*\*Limitation:\*\* PCA is a linear method, so it can miss curved or cluster-shaped structure in the data. Each component also mixes all four original variables, which makes it harder to explain in business terms.
+**Limitation:** PCA is a linear method, so it can miss curved or cluster-shaped structure in the data. Each component also mixes all four original variables, which makes it harder to explain in business terms.
 
 
 
-\## 4. Anomaly detection
+## 4. Anomaly detection
 
 
 
@@ -120,7 +120,7 @@ On the cleaned orders (11,960 rows, training and test together, median imputatio
 
 
 
-\*\*Deployment recommendation.\*\* We should deploy the isolation forest at contamination 0.01 for anomaly detection. In the evaluation table, it achieves an F1 score of 0.975 with only 3 false alarms and 3 missed anomalies, the most balanced trade-off across methods. Both z-score failure conditions are present here. Strong skew is clear from a skewness of 10.46, and the anomalies themselves inflate the mean to 1,019 (versus a median near 710) and the standard deviation to 2,722, which is masking. The injected baskets still exceed the cutoff of about 9,180, but moderate anomalies could slip past in production. Using five features together, without assuming a distribution shape, makes the isolation forest the safer choice, and choosing its contamination setting controls how many orders are flagged.
+**Deployment recommendation.** We should deploy the isolation forest at contamination 0.01 for anomaly detection. In the evaluation table, it achieves an F1 score of 0.975 with only 3 false alarms and 3 missed anomalies, the most balanced trade-off across methods. Both z-score failure conditions are present here. Strong skew is clear from a skewness of 10.46, and the anomalies themselves inflate the mean to 1,019 (versus a median near 710) and the standard deviation to 2,722, which is masking. The injected baskets still exceed the cutoff of about 9,180, but moderate anomalies could slip past in production. Using five features together, without assuming a distribution shape, makes the isolation forest the safer choice, and choosing its contamination setting controls how many orders are flagged.
 
 ## 5. Item-based restaurant recommender
 
@@ -130,7 +130,7 @@ On the cleaned orders (11,960 rows, training and test together, median imputatio
 
 **Test RMSE.** The global-mean predictor gives 1.1938 and the item-based predictor gives 1.0162, so the item-based predictor is lower.
 
-**Why.** [Your sentence: explain in one or two sentences why the item-based predictor beats the global mean, using the 91.8 percent sparsity figure.]
+**Why.** The item-based predictor uses each user's own ratings and the ratings of similar restaurants, while the global mean ignores taste entirely. Because 91.8 percent of user-restaurant pairs are empty, each prediction can draw on only a few overlapping ratings, so the improvement is real but moderate.
 
 **Top-5 recommendations** (refitted on all ratings; restaurants the user has already rated are excluded):
 
@@ -140,5 +140,8 @@ On the cleaned orders (11,960 rows, training and test together, median imputatio
 | 2 | 42 (4.782) | 68 (4.724) | 10 (4.699) | 8 (4.680) | 59 (4.645) |
 | 3 | 1 (4.000) | 11 (4.000) | 12 (4.000) | 13 (4.000) | 14 (4.000) |
 
-Each cell shows the restaurant id and its predicted rating. User 3's five predictions are all 4.000 because none of the restaurants they rated has a positive-similarity neighbour, so the predictor falls back to the user's own mean, and ties are ordered by restaurant id. [Add one sentence explaining why this happens and what it means for the recommendations.]
+Each cell shows the restaurant id and its predicted rating. User 3's five predictions are all 4.000 because none of the restaurants they rated has a positive-similarity neighbour, so the predictor falls back to the user's own mean, and ties are ordered by restaurant id. For user 3, none of the restaurants they rated is similar to the candidates, so the list is only the user's average and gives no real ranking; in production this case would fall back to popularity or a content-based suggestion.
+
+
+
 
