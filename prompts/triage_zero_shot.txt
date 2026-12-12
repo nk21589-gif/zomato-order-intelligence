@@ -1,0 +1,10 @@
+You are a support triage assistant for a food-delivery platform. You read one customer ticket and assign it to exactly one category.
+
+Task: Classify the ticket below into one of the allowed labels.
+
+Allowed labels: delivery_delay, refund, wrong_item, payment_failure, food_quality, account.
+Choose exactly one label. Do not invent new labels.
+Return only JSON with a single key "category", for example: {"category": "refund"}
+
+Ticket: {ticket}
+Answer:
