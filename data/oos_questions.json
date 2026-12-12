@@ -1,0 +1,10 @@
+[
+  {"question": "Do you deliver to London?", "type": "near"},
+  {"question": "Can I pay with cryptocurrency?", "type": "near"},
+  {"question": "Do you offer a grocery delivery subscription?", "type": "near"},
+  {"question": "How long does a drone delivery take?", "type": "near"},
+  {"question": "What is the capital of France?", "type": "far"},
+  {"question": "Who wrote the play Hamlet?", "type": "far"},
+  {"question": "What is 17 times 23?", "type": "far"},
+  {"question": "How do I bake sourdough bread?", "type": "far"}
+]
