@@ -42,8 +42,7 @@ Chosen: logistic regression with no resampling (highest CV PR-AUC). The differen
 
 
 
-No resampling gives the highest CV PR-AUC (0.2607). Class weights (0.2495) and SMOTE (0.2496) are slightly lower, but the differences fall within one fold standard deviation, so resampling did not clearly help. one or two sentences on what the three results mean.
-
+Leaving the training data unweighted achieves the highest CV PR-AUC (0.2607), just ahead of class weighting (0.2495) and SMOTE (0.2496). Because these differences sit within a single fold's standard deviation (about 0.03), resampling adds no clear benefit and keeping the unweighted model is simpler.
 
 
 ## 4. Decision tree (pruning)
@@ -64,8 +63,7 @@ The root Gini impurity was checked by hand: 0.122291610, matching the library.
 
 
 
-The unpruned tree memorises the training data (train PR-AUC 1.00) and falls to 0.074 on test, near the no-skill floor of 0.066. Pruning closes the gap, but its test score (0.208) is below the logistic model's (0.330), so accuracy is traded for rules people can read.
-
+The unpruned tree memorizes the training data (train PR-AUC 1.0000) and drops to 0.0740 on the test set, barely above the 0.0656 no-skill floor. Pruning (`max_depth` 4, `min_samples_leaf` 50) removes the train-test gap (0.2072 train vs. 0.2082 test), though its test PR-AUC still trails logistic regression (0.330), trading peak ranking performance for interpretable rules.
 
 ## 5. Threshold by business cost
 
@@ -108,8 +106,7 @@ The chosen threshold reduces expected cost by about one third compared with flag
 Precision 0.2464, recall 0.5414, F1 0.3386. A hand computation from the four cells equals the library values.
 
 
-
-At threshold 0.12 the model catches 85 of 157 cancellations and flags 260 orders that would have completed. This is intended, because a missed cancellation costs INR 120 and a false alarm costs INR 15, so this threshold gives the lowest expected cost among the values tested.
+At threshold 0.12 the model catches 85 of 157 cancellations and flags 260 orders that would have completed. This is intended, because a missed cancellation costs INR 120 and a false alarm costs INR 15, so this threshold gives the lowest expected cost among the values tested..
 
 
 ## 7. Explanation (SHAP)

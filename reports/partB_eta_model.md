@@ -74,9 +74,7 @@ Each model was fitted inside the same pipeline (feature function, scaling, one-h
 Chosen model: **lasso** (lowest CV RMSE). Test RMSE 5.584 minutes against the target of 10.325 minutes, so the 30 percent reduction over the baseline (14.750) is met.
 
 **Your interpretation (write 3 to 5 sentences in your own words):**
-- Why are linear, ridge and lasso almost tied?
-- Why did kNN and the random forest do worse?
-- What do the residuals show about medium-distance orders and Pune?
+Linear, ridge, and lasso achieve nearly identical CV RMSE scores (5.411 to 5.413) because the training set of 9,568 rows is large relative to roughly 30 features, leaving almost no overfitting for regularization penalties to correct. Both kNN (7.365) and random forest (5.887) perform worse because delivery time rises smoothly with distance—a continuous relationship that linear models capture directly, whereas kNN averages local neighbors and tree-based models approximate the trend in discrete steps. On the test set, residuals are largest for medium-distance orders (RMSE 6.42) and deliveries in Pune (RMSE 6.25), compared to the overall test RMSE of 5.584 minutes. Because those segment gaps are small, a single global lasso model is sufficient rather than maintaining separate models per band or city.
 
 The saved model is `models/eta_pipeline.joblib`. Library versions are pinned in `requirements.txt`; small differences in the last decimal place can come from different library versions.
 
