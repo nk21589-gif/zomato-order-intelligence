@@ -59,6 +59,7 @@ Three questions are missed by every retriever (rank "miss" in the top 10).
 
 The highest combined rate is 0.542, reached at both 0.30 and 0.35. By the tie rule, the lower value **0.30** is chosen.
 
-**Why extreme thresholds are harmful.** [Your sentences: explain the harm of a threshold that is too high, and the harm of one that is too low, using the table.]
+**Why extreme thresholds are harmful.** A threshold that is too high refuses genuine questions: at 0.50 only one of the 16 golden questions is answered, so customers with real policy questions are sent to support. A threshold that is too low lets unrelated questions through: at 0.25 the far-domain question "What is the capital of France?" would be answered with an unrelated payment policy, and at 0.30 it still scores 0.344, which is above the threshold.
 
-**Limitations.** [Your sentences: explain why seven golden questions fall below 0.30, and how stop words such as "what", "is" and "the" let "What is the capital of France?" score 0.344.]
+**Limitations.** Seven golden questions score below 0.30, mostly because the customer wording differs from the policy wording (question 5 scores 0.000), so no threshold can rescue them. Stop words such as "what", "is" and "the" also match policy text, which lifts unrelated questions such as "What is the capital of France?" to 0.344.
+
