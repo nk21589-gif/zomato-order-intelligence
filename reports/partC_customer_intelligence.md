@@ -94,3 +94,31 @@ Two-dimensional centroid coordinates:
 
 \*\*Limitation:\*\* PCA is a linear method, so it can miss curved or cluster-shaped structure in the data. Each component also mixes all four original variables, which makes it harder to explain in business terms.
 
+
+
+\## 4. Anomaly detection
+
+
+
+On the cleaned orders (11,960 rows, training and test together, median imputation), 120 of the 120 true anomalies from `anomaly\_truth.csv` are present after cleaning.
+
+
+
+| Method | Flagged | True positives | Precision | Recall | F1 |
+
+| --- | --- | --- | --- | --- | --- |
+
+| z-score, abs(z) > 3 | 120 | 120 | 1.000 | 1.000 | 1.000 |
+
+| IQR 1.5 rule | 156 | 120 | 0.769 | 1.000 | 0.870 |
+
+| Isolation forest, contamination 0.005 | 60 | 60 | 1.000 | 0.500 | 0.667 |
+
+| Isolation forest, contamination 0.01 | 120 | 117 | 0.975 | 0.975 | 0.975 |
+
+| Isolation forest, contamination 0.02 | 240 | 120 | 0.500 | 1.000 | 0.667 |
+
+
+
+\*\*Deployment recommendation.\*\* We should deploy the isolation forest at contamination 0.01 for anomaly detection. In the evaluation table, it achieves an F1 score of 0.975 with only 3 false alarms and 3 missed anomalies, the most balanced trade-off across methods. Both z-score failure conditions are present here. Strong skew is clear from a skewness of 10.46, and the anomalies themselves inflate the mean to 1,019 (versus a median near 710) and the standard deviation to 2,722, which is masking. The injected baskets still exceed the cutoff of about 9,180, but moderate anomalies could slip past in production. Using five features together, without assuming a distribution shape, makes the isolation forest the safer choice, and choosing its contamination setting controls how many orders are flagged.
+
