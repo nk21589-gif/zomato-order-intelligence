@@ -39,3 +39,26 @@ Three questions are missed by every retriever (rank "miss" in the top 10).
 - Question 10 ("The dal was spoiled, until when can I complain?", expected ZPOL-QL-01): The question says complain where the policy says complaints, and spoiled does not appear in the policy at all, so a stemmer would fix only one of the two mismatches.
 
 **Re-ranking.** The stand-in re-ranker counts shared query words, so a document that shares only generic words such as order can overtake the correct policy. Word overlap is too blunt to judge relevance on short policies.
+
+## 3. Grounded answers and the similarity guardrail
+
+**Prompt.** `prompts/rag_answer.txt` has a role (policy assistant), the instruction "Answer only using the context below. If the answer is not in the context, say you do not know", the retrieved context and the question. `app/rag.py::answer(question)` retrieves with the dense retriever (the TF-IDF stand-in, chosen because its similarity is needed for the guardrail) and returns the top policy text verbatim, because no language model runs on this machine. Below the threshold it returns exactly "I don't have information about that. Please contact support." without generating.
+
+**Out-of-scope set.** `data/oos_questions.json` has 8 questions: 4 near-domain (for example "Do you deliver to London?") and 4 far-domain (for example "What is the capital of France?").
+
+**Threshold sweep** (similarity = 1 minus the Chroma cosine distance):
+
+| Threshold | Golden answered (of 16) | Out-of-scope refused (of 8) | Combined rate |
+| --- | --- | --- | --- |
+| 0.25 | 9 | 3 | 0.500 |
+| 0.30 | 9 | 4 | 0.542 |
+| 0.35 | 7 | 6 | 0.542 |
+| 0.40 | 4 | 6 | 0.417 |
+| 0.45 | 3 | 8 | 0.458 |
+| 0.50 | 1 | 8 | 0.375 |
+
+The highest combined rate is 0.542, reached at both 0.30 and 0.35. By the tie rule, the lower value **0.30** is chosen.
+
+**Why extreme thresholds are harmful.** [Your sentences: explain the harm of a threshold that is too high, and the harm of one that is too low, using the table.]
+
+**Limitations.** [Your sentences: explain why seven golden questions fall below 0.30, and how stop words such as "what", "is" and "the" let "What is the capital of France?" score 0.344.]
