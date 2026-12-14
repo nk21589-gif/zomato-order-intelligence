@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from app.support import ask
 from mlops.monitoring import MONITOR, model_version
 from src.features import CAT_FEATURES, NUM_FEATURES
 
@@ -84,3 +85,11 @@ def predict_cancel(order: OrderIn):
     MONITOR.record("/predict/cancel-risk", CANCEL_VERSION, result, round(prob, 4),
                    (time.perf_counter() - start) * 1000)
     return result
+
+class QuestionIn(BaseModel):
+    question: str = Field(min_length=1, max_length=300)
+
+
+@app.post("/support/ask")
+def support_ask(body: QuestionIn):
+    return ask(body.question)
