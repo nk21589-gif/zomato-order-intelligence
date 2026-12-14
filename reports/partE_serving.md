@@ -1,14 +1,14 @@
-\# Part E - Serving, monitoring and responsible AI
+﻿# Part E - Serving, monitoring and responsible AI
 
 
 
-\## Drift
+## Drift
 
 
 
 
 
-\## 3. Fairness by city (cancel-risk model, threshold 0.12, test set)
+## 3. Fairness by city (cancel-risk model, threshold 0.12, test set)
 
 
 
@@ -40,5 +40,6 @@ Selection ratio (min divided by max): 0.7000, below the 0.80 line, so the check 
 
 
 
-\[Your four points here: the flag and which pair sets the ratio; the equal-opportunity gap and the small number of positives; the false-positive gap in Mumbai; one mitigation and its trade-off.]
+[Your four points here: the flag and which pair sets the ratio; the equal-opportunity gap and the small number of positives; the false-positive gap in Mumbai; one mitigation and its trade-off.]
+
 
