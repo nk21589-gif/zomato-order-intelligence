@@ -58,7 +58,7 @@ One mitigation is a separate probability threshold per city, so that each city r
 
 
 
-\## Privacy
+## Privacy
 
 
 
@@ -66,7 +66,7 @@ The data are synthetic: no names, phone numbers, email addresses, street address
 
 
 
-\*\*orders.csv\*\*
+**orders.csv**
 
 
 
@@ -74,41 +74,41 @@ The data are synthetic: no names, phone numbers, email addresses, street address
 
 | --- | --- | --- | --- | --- |
 
-| order\_id | order number | pseudonymous identifier | join key only | never logged |
+| order_id | order number | pseudonymous identifier | join key only | never logged |
 
-| customer\_id | customer number | pseudonymous; personal when combined with other columns | Part C join only; not a model input | never logged; excluded from API inputs |
+| customer_id | customer number | pseudonymous; personal when combined with other columns | Part C join only; not a model input | never logged; excluded from API inputs |
 
-| restaurant\_id | restaurant number | business identifier | restaurant join (cuisine, rating, average prep time) | kept; not personal |
+| restaurant_id | restaurant number | business identifier | restaurant join (cuisine, rating, average prep time) | kept; not personal |
 
-| order\_ts | time of order | quasi-identifier with city | hour features (hour, peak flag) | only the derived features are used; raw time is not logged |
+| order_ts | time of order | quasi-identifier with city | hour features (hour, peak flag) | only the derived features are used; raw time is not logged |
 
 | city | city name | quasi-identifier (city level only) | categorical feature | city level only; no addresses |
 
 | items | basket size | not personal | feature | kept |
 
-| order\_value\_inr | basket value | financial | feature | not logged raw |
+| order_value_inr | basket value | financial | feature | not logged raw |
 
-| distance\_km | distance to customer | location-derived; quasi-identifier | feature | no addresses stored |
+| distance_km | distance to customer | location-derived; quasi-identifier | feature | no addresses stored |
 
-| prep\_time\_min | realised kitchen time | not personal | excluded (leakage) | not a model input |
+| prep_time_min | realised kitchen time | not personal | excluded (leakage) | not a model input |
 
-| rider\_load | orders on the rider | operational; no rider identity | feature | rider identity never recorded |
+| rider_load | orders on the rider | operational; no rider identity | feature | rider identity never recorded |
 
 | weather | weather category | not personal | feature | kept |
 
-| payment\_mode | payment method | financial behaviour | cancel-risk feature | categories only; no account details |
+| payment_mode | payment method | financial behaviour | cancel-risk feature | categories only; no account details |
 
-| promo\_used | promo flag | behavioural | feature | kept |
+| promo_used | promo flag | behavioural | feature | kept |
 
-| delivery\_time\_min | delivery duration | outcome | ETA target | not a feature; not logged |
+| delivery_time_min | delivery duration | outcome | ETA target | not a feature; not logged |
 
 | cancelled | cancellation flag | outcome | cancel-risk target | not a feature; not logged |
 
-| refund\_issued | refund flag | outcome; financial | excluded (leakage) | not a feature |
+| refund_issued | refund flag | outcome; financial | excluded (leakage) | not a feature |
 
 
 
-\*\*customers.csv\*\* (used in Part C segmentation only, not by the API)
+**customers.csv** (used in Part C segmentation only, not by the API)
 
 
 
@@ -116,29 +116,29 @@ The data are synthetic: no names, phone numbers, email addresses, street address
 
 | --- | --- | --- | --- | --- |
 
-| customer\_id | customer number | pseudonymous | Part C | not logged |
+| customer_id | customer number | pseudonymous | Part C | not logged |
 
 | city | city name | quasi-identifier | Part C | city level only |
 
-| monthly\_orders | order frequency | behavioural | Part C segments | aggregated only |
+| monthly_orders | order frequency | behavioural | Part C segments | aggregated only |
 
-| avg\_order\_value\_inr | average spend | financial behaviour | Part C segments | aggregated only |
+| avg_order_value_inr | average spend | financial behaviour | Part C segments | aggregated only |
 
-| promo\_share | share of promo orders | behavioural | Part C segments | aggregated only |
+| promo_share | share of promo orders | behavioural | Part C segments | aggregated only |
 
-| late\_night\_share | share of late orders | behavioural; reveals routine | Part C segments | aggregated only; never shown per customer |
-
-
-
-\*\*Logging.\*\* Each line of `logs/predictions.jsonl` holds a timestamp, a model version, an endpoint, the prediction, a confidence value and a latency. The raw order is never written. The test `contains raw order keys: False` checks this on every run.
+| late_night_share | share of late orders | behavioural; reveals routine | Part C segments | aggregated only; never shown per customer |
 
 
 
-\*\*Outputs.\*\* The output guard masks email addresses, ten-digit phone numbers and sixteen-digit card numbers in support answers, and removes links to domains not on the allow-list.
+**Logging.** Each line of `logs/predictions.jsonl` holds a timestamp, a model version, an endpoint, the prediction, a confidence value and a latency. The raw order is never written. The test `contains raw order keys: False` checks this on every run.
 
 
 
-\*\*Limits.\*\* The privacy analysis assumes the data are synthetic. A real deployment would also need consent, retention limits and access controls, which this project does not implement.
+**Outputs.** The output guard masks email addresses, ten-digit phone numbers and sixteen-digit card numbers in support answers, and removes links to domains not on the allow-list.
+
+
+
+**Limits.** The privacy analysis assumes the data are synthetic. A real deployment would also need consent, retention limits and access controls, which this project does not implement.
 
 
 ## Privacy
@@ -202,3 +202,4 @@ The bands use the saved probability and the threshold file. Counts come from the
 **What the table does not solve.** 72 of the 157 cancellations (46 percent) fall in the no-action band. The threshold accepts that trade-off because a missed cancellation costs more than a false alarm, but operations should know that the model will not catch nearly half of cancellations.
 
 **Review.** Operations analysts review the 0.30 to 0.50 band daily. The operations lead reviews the priority band each shift and checks the band cancel rates monthly against the test figures above. If a band's observed cancel rate moves outside the range in this table for two consecutive months, the threshold is reviewed.
+
