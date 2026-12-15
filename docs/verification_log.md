@@ -74,4 +74,13 @@ Test: `scripts/partE_monitor_test.py`, 200 requests alternating between `/predic
 
 ```
 
+## Final verification run
 
+Date: 16 December 2026. Environment: Windows, Python 3.12, library versions as pinned in `requirements.txt`. Commands run from the project root with `PYTHONPATH` set to `.`.
+
+- `scripts/partA_clean_and_audit.py`: cleaned rows 11,960; split 9,568 / 2,392; outliers flagged 124 (train) and 30 (test); imputed missing cells 0 in both files.
+- `scripts/partB_cancel_threshold.py`: cheapest threshold 0.12; test cost INR 5,242.5 per 1,000 orders, against INR 7,268.0 at 0.50 and INR 7,876.3 flagging nothing.
+- `scripts/partE_drift.py`: reference against test, all features no drift; reference against shifted test, `distance_km` significant drift (PSI 4.8945) and weather significant drift (PSI 0.2326); heavy_rain share 598 of 2,392.
+- `mlops/pipeline_gates.py`: ETA test RMSE 5.584 (pass); cancel-risk test PR-AUC 0.3304 (pass); no leakage columns among inputs (pass); decision: approve.
+
+Every number above matches the corresponding section of the reports.
