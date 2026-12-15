@@ -1,74 +1,82 @@
-\# Zomato Order Intelligence Platform
+# Zomato order intelligence platform
 
+A capstone project: a delivery-time model, a cancellation-risk model, customer segmentation and anomaly detection, a grounded support assistant with guardrails and a judge, and a FastAPI service with logging, drift checks, fairness checks and release gates. All data are synthetic.
 
+## Layout
 
-A capstone project that builds order-intelligence models for a food-delivery platform: a delivery-time (ETA) estimator, a cancellation-risk classifier, customer segmentation and anomaly detection, a support assistant, and a served, monitored API. Everything runs from this repository.
-
-
-
-Status: Part A (data foundation and statistical audit) is complete; later parts are added as they are finished.
-
-
-
-\## Repository layout
-
-
-
-| Folder or file | Purpose |
-
+| Path | Contents |
 | --- | --- |
+| `data/` | generator (`generate_data.py`), raw and derived CSV/JSON files |
+| `src/` | cleaning, feature functions, the ETA and cancellation pipelines |
+| `scripts/` | one runnable script per task, named by part (`partA_`, `partB_`, `partC_`, `partD_`, `partE_`) |
+| `app/` | the FastAPI service (`main.py`), the support pipeline, retrieval, RAG answer and judge |
+| `guardrails/` | input guard, output guard and harmful-content policy |
+| `mlops/` | prediction logging and metrics, drift checks, release gates |
+| `models/` | saved pipelines and the threshold file |
+| `reports/` | written results for Parts A to E |
+| `docs/` | model cards, decision records, verification log |
+| `prompts/` | triage prompts, the grounded answer prompt, the judge rubric |
 
-| `data/` | The data generator, the generated CSV and JSON files, and the train and test files written by Part A |
+## Data dictionary
 
-| `src/` | Reusable code (`cleaning.py`: cleaning, assertions, outlier flag, imputation) |
-
-| `scripts/` | One runnable script per part (`partA\_\*.py`) |
-
-| `reports/` | Written reports (`partA\_data\_audit.md`) |
-
-| `models/`, `experiments/`, `prompts/`, `app/`, `guardrails/`, `mlops/`, `tests/`, `docs/`, `logs/` | Reserved for later parts |
-
-
-
-\## Data dictionary
-
-
-
-| File | Columns and meaning |
-
+| File | Meaning |
 | --- | --- |
+| `orders.csv` | 12,400 raw order rows (400 exact duplicates); deliberately dirty |
+| `customers.csv` | 1,800 customers with order habits, used for segmentation |
+| `restaurants.csv` | 240 restaurants with cuisine, rating, average prep time |
+| `interactions.csv` | 19,694 user-restaurant ratings (92 percent sparse) |
+| `tickets.csv` | 600 support tickets in six categories |
+| `help_center.json` | 18 policy documents |
+| `golden_set.json` | 16 questions with the policy each should retrieve |
+| `anomaly_truth.csv` | 120 injected anomalous order ids (for scoring only) |
 
-| orders.csv (raw, deliberately dirty) | order\_id identifier; customer\_id joins to customers.csv; restaurant\_id joins to restaurants.csv; order\_ts order time, stored as text in two formats (YYYY-MM-DD HH:MM and DD/MM/YYYY HH:MM); city with inconsistent case, stray spaces and the spelling "Bangalore"; items number of items; order\_value\_inr basket value in Indian Rupees, some rows stored as text such as INR 1,240; distance\_km restaurant-to-customer distance; prep\_time\_min kitchen preparation time; rider\_load orders already assigned to the rider; weather (clear, rain, heavy\_rain, or the text NA); payment\_mode; promo\_used (0/1); delivery\_time\_min target of Part B, Stage 1 (ETA); cancelled (0/1) target of Part B, Stage 2 (cancellation risk); refund\_issued (0/1) recorded after the order outcome. |
+## Reproduction
 
-| restaurants.csv | restaurant\_id, cuisine, rating, avg\_prep\_min, price\_tier (1 to 3). |
+Run every command from the project root, with the environment active.
 
-| customers.csv | customer\_id, city, monthly\_orders, avg\_order\_value\_inr, promo\_share, late\_night\_share (three hidden behavioural segments; used in Part C). |
+    python data/generate_data.py                 # writes the synthetic data
+    python scripts/partA_clean_and_audit.py      # cleaning, split, outliers, imputation
+    python scripts/partA_report.py               # Part A report
+    python scripts/partB_eta_compare.py          # six ETA models; saves models/eta_pipeline.joblib
+    python scripts/partB_cancel_threshold.py     # cost-based threshold 0.12
+    python scripts/partC_segments.py             # K selection
+    python scripts/partD_retrieval_eval.py       # four retrievers, golden set
+    python scripts/partD_judge_eval.py           # judge on the golden answers
+    python scripts/partE_monitor_test.py         # 200 requests through the API test client
+    python scripts/partE_drift.py                # KS and PSI
 
-| interactions.csv | user\_id, restaurant\_id, rating (1 to 5). A separate rating panel: user\_id is not the customer\_id of customers.csv. |
+Start the API with `uvicorn app.main:app --port 8000`, then open `/docs`.
 
-| tickets.csv | ticket\_id, text, category (delivery\_delay, refund, wrong\_item, payment\_failure, food\_quality, account). |
+On Windows PowerShell, set the import path first with `$env:PYTHONPATH="."`.
 
-| help\_center.json, golden\_set.json | 18 policy documents (doc\_id, text) and 16 questions with the expected\_doc\_id that answers each. |
+Library versions are pinned in `requirements.txt`. Small differences in the last decimal can come from different library versions.
 
-| anomaly\_truth.csv | order\_id of the 120 orders into which an abnormal basket was injected; used only to score anomaly detectors in Part C. |
+## Stand-ins and what they mean
 
-| train.csv, test.csv | Part A output: 80/20 stratified split of the cleaned orders (9,568 and 2,392 rows) with an `is\_value\_outlier` flag. |
+The brief allows the following substitutions when a model cannot run on the available machine. Each one is disclosed where it is used.
 
-| train\_imputed.csv, test\_imputed.csv | The same split after imputation with training-set medians and mode. |
+- **Dense retrieval.** The sentence-embedding model could not be downloaded. TF-IDF with cosine similarity replaces it.
+- **Cross-encoder re-ranker.** Replaced by a word-overlap re-ordering, which lowered two rankings. Reported as a stand-in, not a result.
+- **Triage.** The language model could not run on 2 GB of free memory. A keyword stub replaces it, and its 100 percent score is optimistic, because the rules were written after reading the base complaints.
+- **Answer generation.** The top policy text is returned verbatim, not generated.
+- **Judge.** An overlap-based judge replaces a language-model judge. It cannot detect a missing conclusion (see the question 16 disagreement in `reports/partD_support_assistant.md`).
+- **Input guard level 2.** Intent patterns stand in for a security classifier. Their score is optimistic, because the patterns were written after reading the attacks.
+- **Docker.** The image is written in `Dockerfile` but was not built on the development machine.
 
+## Limits
 
+- All data are synthetic. No real customer is represented, and no real-world performance is claimed.
+- The cancellation model catches about half of cancellations at its threshold (85 of 157 in the test set), with precision 0.246.
+- Per-city fairness checks rest on 25 to 41 positives per city, so differences are partly noise.
+- The support assistant refuses seven of sixteen golden questions at threshold 0.30, and answers "What is the capital of France?" with an unrelated policy.
+- The pickled model files run code when loaded, so they must only be loaded from this repository.
 
-\## Reproduction (Part A)
+## Results at a glance
 
-
-
-Run every command from the repository root. On Linux or macOS use `PYTHONPATH=. python scripts/<name>.py`; in Windows PowerShell set the variable first with `$env:PYTHONPATH="."`.
-
-
-
-1\. `python data/generate\_data.py` prints the dataset self-report: 12,400 order rows (12,000 unique order ids, 400 exact duplicates), cancellation rate 0.0653.
-
-2\. `python scripts/partA\_clean\_and\_audit.py` prints the cleaned row count (11,960), the 9,568 / 2,392 split, the IQR fences and outlier counts (124 train, 30 test), and the imputation values.
-
-3\. `python scripts/partA\_report.py` re-runs the pipeline and writes `reports/partA\_data\_audit.md`.
-
+| Part | Result |
+| --- | --- |
+| A | 11,960 clean orders; 9,568 / 2,392 split; four hypothesis tests |
+| B | ETA test RMSE 5.584 min (baseline 14.750); cancel-risk test PR-AUC 0.330, threshold 0.12 |
+| C | K = 3 segments; item-based recommender RMSE 1.016 against 1.194 for the global mean |
+| D | triage stub accuracy 1.000 (optimistic); retrieval Hit@3 0.750; judge accuracy mean 2.75 |
+| E | API with logging; drift flags distance_km under the shifted test; fairness selection ratio 0.70 |
