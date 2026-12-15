@@ -203,3 +203,4 @@ The bands use the saved probability and the threshold file. Counts come from the
 
 **Review.** Operations analysts review the 0.30 to 0.50 band daily. The operations lead reviews the priority band each shift and checks the band cancel rates monthly against the test figures above. If a band's observed cancel rate moves outside the range in this table for two consecutive months, the threshold is reviewed.
 
+

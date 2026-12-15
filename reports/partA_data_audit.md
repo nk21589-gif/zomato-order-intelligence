@@ -1,4 +1,4 @@
-# Part A - Data foundation and statistical audit
+﻿# Part A - Data foundation and statistical audit
 
 All numbers below are produced by `scripts/partA_report.py` (which re-runs the Part A pipeline). The data were split 80/20 (seed 42, stratified on `cancelled`) **before** any statistic was computed. IQR fences, medians, the weather mode, skewness, correlations and every test use the **training set only**; the test set is only transformed with training-set values.
 
@@ -139,3 +139,4 @@ This is an association, not proof of cause: other variables such as basket size 
 ### Test 4 - 95% confidence interval for the mean delivery time
 - n = 9568, mean = 53.917, s = 14.557, standard error = 0.1488, 95% CI = **[53.625, 54.208]** minutes.
 - Interpretation: if the sampling were repeated many times, about 95% of intervals built this way would contain the true mean. It is not a 95% probability statement about this one interval.
+

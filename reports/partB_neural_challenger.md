@@ -2,7 +2,7 @@
 
 Stopped at epoch 21; best epoch 13 (validation PR-AUC 0.2763). Chosen threshold 0.66.
 
-|epoch|train\_loss|val\_loss|val\_pr\_auc|lr|
+|epoch|train_loss|val_loss|val_pr_auc|lr|
 |-:|-:|-:|-:|-:|
 |1|1.3679|1.2288|0.1574|0.001|
 |2|1.1873|1.154|0.2013|0.001|
@@ -52,3 +52,4 @@ Logistic regression numbers are from the Stage 2 evaluation at threshold 0.12. N
 ## Recommendation
 
 Logistic regression achieves a higher test PR-AUC (0.330 against 0.293) and a marginally lower expected cost (INR 5,242.5 against INR 5,286.4 per 1,000 orders). The cost difference is small, so the accuracy case rests mainly on PR-AUC. Interpretability favours the logistic model, because its coefficients and SHAP values explain each prediction, while the network has no comparable explanation. The logistic model is also a small set of weights that runs instantly on a CPU, whereas the network needs a framework and more memory. I recommend serving the logistic regression model and keeping the network as a challenger, to be re-compared when more data or richer features are available.
+

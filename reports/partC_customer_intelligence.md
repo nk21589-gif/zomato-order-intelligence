@@ -100,7 +100,7 @@ Two-dimensional centroid coordinates:
 
 
 
-On the cleaned orders (11,960 rows, training and test together, median imputation), 120 of the 120 true anomalies from `anomaly\_truth.csv` are present after cleaning.
+On the cleaned orders (11,960 rows, training and test together, median imputation), 120 of the 120 true anomalies from `anomaly_truth.csv` are present after cleaning.
 
 
 
@@ -141,6 +141,7 @@ On the cleaned orders (11,960 rows, training and test together, median imputatio
 | 3 | 1 (4.000) | 11 (4.000) | 12 (4.000) | 13 (4.000) | 14 (4.000) |
 
 Each cell shows the restaurant id and its predicted rating. User 3's five predictions are all 4.000 because none of the restaurants they rated has a positive-similarity neighbour, so the predictor falls back to the user's own mean, and ties are ordered by restaurant id. For user 3, none of the restaurants they rated is similar to the candidates, so the list is only the user's average and gives no real ranking; in production this case would fall back to popularity or a content-based suggestion.
+
 
 
 

@@ -32,3 +32,4 @@ D3: At 0.30, the assistant answers 9 of 16 golden questions while refusing 7 gen
 | Synthetic data does not represent real customers | high | high | disclosed in the privacy section; no real-world claims made |
 
 
+

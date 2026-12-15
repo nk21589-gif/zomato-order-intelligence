@@ -1,4 +1,4 @@
-# Zomato order intelligence platform
+﻿# Zomato order intelligence platform
 
 A capstone project: a delivery-time model, a cancellation-risk model, customer segmentation and anomaly detection, a grounded support assistant with guardrails and a judge, and a FastAPI service with logging, drift checks, fairness checks and release gates. All data are synthetic.
 

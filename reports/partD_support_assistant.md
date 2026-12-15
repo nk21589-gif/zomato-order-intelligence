@@ -1,24 +1,24 @@
-﻿\## 1. Ticket triage
+﻿## 1. Ticket triage
 
 
 
-\*\*Model used.\*\* The brief's language model (Qwen 2.5, 0.5 billion parameters) needs more free memory than this machine has (about 2 GB free, against the 4 GB threshold in the brief). The brief allows a deterministic stub with the same function signature in that case. The stub is `app/triage.py::classify\_ticket(text, prompt)`, which applies ordered keyword rules and returns valid JSON.
+**Model used.** The brief's language model (Qwen 2.5, 0.5 billion parameters) needs more free memory than this machine has (about 2 GB free, against the 4 GB threshold in the brief). The brief allows a deterministic stub with the same function signature in that case. The stub is `app/triage.py::classify_ticket(text, prompt)`, which applies ordered keyword rules and returns valid JSON.
 
 
 
-\*\*Prompts.\*\* `prompts/triage\_zero\_shot.txt` and `prompts/triage\_few\_shot.txt` were built and checked. The few-shot examples use six texts that appear in none of the 100 evaluation tickets, and the script asserts this by comparing texts. The stub ignores the prompt, so the zero-shot and few-shot prompts could not be compared. No accuracy is reported for either prompt.
+**Prompts.** `prompts/triage_zero_shot.txt` and `prompts/triage_few_shot.txt` were built and checked. The few-shot examples use six texts that appear in none of the 100 evaluation tickets, and the script asserts this by comparing texts. The stub ignores the prompt, so the zero-shot and few-shot prompts could not be compared. No accuracy is reported for either prompt.
 
 
 
-\*\*Results\*\* on the 100 evaluation tickets (`tickets.sample(100, random\_state=42)`):
+**Results** on the 100 evaluation tickets (`tickets.sample(100, random_state=42)`):
 
-\- Accuracy 1.000; invalid-output rate 0.000.
+- Accuracy 1.000; invalid-output rate 0.000.
 
-\- Per-class precision and recall are 1.000 in every category. The confusion matrix is diagonal (18, 13, 18, 23, 15, 13).
+- Per-class precision and recall are 1.000 in every category. The confusion matrix is diagonal (18, 13, 18, 23, 15, 13).
 
 
 
-\*\*Caveat.\*\* These numbers are optimistic. I wrote the rules after reading the 30 base complaints, and the tickets are rewordings of those complaints, so keyword matching fits them almost perfectly. The invalid-output rate of zero is true by construction, because the stub always returns valid JSON. A real complaint with new wording would probably be harder to route.
+**Caveat.** These numbers are optimistic. I wrote the rules after reading the 30 base complaints, and the tickets are rewordings of those complaints, so keyword matching fits them almost perfectly. The invalid-output rate of zero is true by construction, because the stub always returns valid JSON. A real complaint with new wording would probably be harder to route.
 
 ## 2. Retrieval strategies (16 golden questions)
 
@@ -171,3 +171,4 @@ Question 5 is a retrieval miss that the threshold cannot stop, because the wrong
 **Self-grading check (8 answers).** I graded eight answers myself on accuracy from 1 to 5. The mean absolute difference from the judge's scores is 0.25, and 88 percent of scores fall within one point.
 
 **Disagreement on question 16.** The judge scored accuracy 5 because the answer repeats the policy wording. My manual score was 3. The customer's order does meet both conditions (INR 250 is above INR 199, and 3 km is within 5 km), but the answer never applies them to the order or states the outcome. The failure is an unanswered question, not a wrong rule. Lexical overlap rewards shared vocabulary, so it cannot detect a missing conclusion. A language-model judge or a human reviewer is needed for this kind of check.
+

@@ -18,7 +18,7 @@ Business costs (from the brief): a missed cancellation costs INR 120, a false al
 
 
 
-The same leak-free feature set as Stage 1 is used. `refund\_issued`, `delivery\_time\_min` and `prep\_time\_min` are excluded (see the leakage register in `partB\_eta\_model.md`).
+The same leak-free feature set as Stage 1 is used. `refund_issued`, `delivery_time_min` and `prep_time_min` are excluded (see the leakage register in `partB_eta_model.md`).
 
 
 
@@ -32,7 +32,7 @@ The same leak-free feature set as Stage 1 is used. `refund\_issued`, `delivery\_
 
 | logistic regression, no resampling | 0.2607 |
 
-| logistic regression, class\_weight balanced | 0.2495 |
+| logistic regression, class_weight balanced | 0.2495 |
 
 | logistic regression, SMOTE inside each fold | 0.2496 |
 
@@ -55,7 +55,7 @@ Leaving the training data unweighted achieves the highest CV PR-AUC (0.2607), ju
 
 | unpruned | 1.0000 | 0.0740 | 0.9260 |
 
-| pruned (max\_depth 4, min\_samples\_leaf 50) | 0.2072 | 0.2082 | -0.0010 |
+| pruned (max_depth 4, min_samples_leaf 50) | 0.2072 | 0.2082 | -0.0010 |
 
 
 
@@ -121,6 +121,7 @@ Top features by mean absolute SHAP value (log-odds): rider load (0.455), items (
 
 
 
-`models/cancel\_pipeline.joblib` (the fitted pipeline, first step `build\_features`) and `models/cancel\_threshold.json` (threshold 0.12, with the costs and how it was selected).
+`models/cancel_pipeline.joblib` (the fitted pipeline, first step `build_features`) and `models/cancel_threshold.json` (threshold 0.12, with the costs and how it was selected).
+
 
 
