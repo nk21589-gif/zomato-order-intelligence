@@ -182,3 +182,23 @@ The data are synthetic: no names, phone numbers, email addresses, street address
 **Outputs.** The output guard masks email addresses, ten-digit phone numbers and sixteen-digit card numbers in support answers, and removes links to domains not on the allow-list.
 
 **Limits.** The privacy analysis assumes the data are synthetic. A real deployment would also need consent, retention limits and access controls, which this project does not implement.
+
+## Human oversight for cancel-risk bands
+
+The bands use the saved probability and the threshold file. Counts come from the 2,392 test orders, so the rates in the top bands rest on small numbers (20 orders in the highest band).
+
+| Probability band | Test orders | Share of orders | Actual cancellations | Cancel rate in band | Action | Reviewer |
+| --- | --- | --- | --- | --- | --- | --- |
+| below 0.12 | 2,047 | 85.6% | 72 | 3.5% | no action; order proceeds | none |
+| 0.12 to below 0.30 | 270 | 11.3% | 49 | 18.1% | confirmation message to the customer | automated; no person |
+| 0.30 to below 0.50 | 55 | 2.3% | 23 | 41.8% | review by operations before the order is dispatched | operations analyst |
+| 0.50 and above | 20 | 0.8% | 13 | 65.0% | priority review by operations within the same shift | operations lead |
+
+**Rules that apply to every band.**
+- A flag never leads to a refusal of service, a penalty or a change to a customer's account. Those decisions need a person and a separate policy.
+- The confirmation message must not reveal the risk score.
+- Any reviewer can override the flag, and every override is logged with a reason.
+
+**What the table does not solve.** 72 of the 157 cancellations (46 percent) fall in the no-action band. The threshold accepts that trade-off because a missed cancellation costs more than a false alarm, but operations should know that the model will not catch nearly half of cancellations.
+
+**Review.** Operations analysts review the 0.30 to 0.50 band daily. The operations lead reviews the priority band each shift and checks the band cancel rates monthly against the test figures above. If a band's observed cancel rate moves outside the range in this table for two consecutive months, the threshold is reviewed.
