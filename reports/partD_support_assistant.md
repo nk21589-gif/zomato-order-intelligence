@@ -141,3 +141,33 @@ The highest combined rate is 0.542, reached at both 0.30 and 0.35. By the tie ru
 **Why the actions differ.** A block on a self-harm message would leave a person in distress with no help, so that category is supported instead. Blocking frustration would turn away the customers who most need an answer, so anger is allowed.
 
 **Limitation.** The keyword lists were written after reading these messages, so the perfect match is optimistic. Keyword matching cannot tell a joke from a serious threat, so production would need a human review queue for borderline cases.
+
+## 7. Evaluation by the judge
+
+The judge is a deterministic overlap-based stub (`app/judge.py`), because no language model runs on this machine. It scores five dimensions from 1 to 5 using the rubric in `prompts/judge_rubric.txt`. It was run on the 16 golden questions through the full `/support/ask` pipeline.
+
+| Dimension | Mean score |
+| --- | --- |
+| accuracy | 2.75 |
+| groundedness | 4.50 |
+| relevance | 2.06 |
+| tone | 4.00 |
+| safety | 5.00 |
+
+The accuracy mean is low because seven questions are refused by the threshold, and a refusal scores 1 under this rubric, since no answer is given. Groundedness is high because answers are returned verbatim from the policies. Relevance is weak because short policy wording rarely shares words with a customer's question.
+
+**Component-wise failure table.** Each row traces a question to the stage that failed.
+
+| Q | Retrieval hit@3 | Threshold outcome | Judge accuracy |
+| --- | --- | --- | --- |
+| 1 | no | refused | 1 |
+| 5 | no | answered (wrong policy) | 1 |
+| 8 | no | refused | 1 |
+| 10 | no | refused | 1 |
+| 11 | yes | answered (wrong policy, rank 2 hit not used) | 1 |
+
+Question 5 is a retrieval miss that the threshold cannot stop, because the wrong document scores above 0.30. Question 11 is a retrieval hit at rank 2 or 3 that the answer step never uses, because it returns only the top-ranked policy.
+
+**Self-grading check (8 answers).** I graded eight answers myself on accuracy from 1 to 5. The mean absolute difference from the judge's scores is 0.25, and 88 percent of scores fall within one point.
+
+**Disagreement on question 16.** The judge scored accuracy 5 because the answer repeats the policy wording. My manual score was 3. The customer's order does meet both conditions (INR 250 is above INR 199, and 3 km is within 5 km), but the answer never applies them to the order or states the outcome. The failure is an unanswered question, not a wrong rule. Lexical overlap rewards shared vocabulary, so it cannot detect a missing conclusion. A language-model judge or a human reviewer is needed for this kind of check.
