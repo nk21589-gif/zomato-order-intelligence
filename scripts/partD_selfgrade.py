@@ -8,7 +8,7 @@ from app.support import ask
 golden = json.load(open("data/golden_set.json"))
 policy = {d["doc_id"]: d["text"] for d in json.load(open("data/help_center.json"))}
 SAMPLE = [4, 5, 6, 9, 11, 12, 14, 16]            # golden question numbers, 1-based
-MY_SCORES = {}                                    # fill in after reading the answers, e.g. {4: 5, 5: 1}
+MY_SCORES = {4: 5, 5: 1, 6: 5, 9: 5, 11: 1, 12: 5, 14: 5, 16: 3}                                    # fill in after reading the answers, e.g. {4: 5, 5: 1}
 
 judge_scores = {}
 for n in SAMPLE:
