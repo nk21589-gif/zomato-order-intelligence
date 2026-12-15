@@ -8,7 +8,7 @@
 
 
 
-## 3\. Fairness by city (cancel-risk model, threshold 0.12, test set)
+## 3. Fairness by city (cancel-risk model, threshold 0.12, test set)
 
 
 
@@ -140,3 +140,45 @@ The data are synthetic: no names, phone numbers, email addresses, street address
 
 \*\*Limits.\*\* The privacy analysis assumes the data are synthetic. A real deployment would also need consent, retention limits and access controls, which this project does not implement.
 
+
+## Privacy
+
+The data are synthetic: no names, phone numbers, email addresses, street addresses or card numbers appear in any file. The table classifies each column as a real deployment would, and records how the models and logs handle it.
+
+**orders.csv**
+
+| Column | What it holds | Personal or sensitive? | Used by | Handling |
+| --- | --- | --- | --- | --- |
+| order_id | order number | pseudonymous identifier | join key only | never logged |
+| customer_id | customer number | pseudonymous; personal when combined with other columns | Part C join only; not a model input | never logged; excluded from API inputs |
+| restaurant_id | restaurant number | business identifier | restaurant join (cuisine, rating, average prep time) | kept; not personal |
+| order_ts | time of order | quasi-identifier with city | hour features (hour, peak flag) | only derived features are used; raw time is not logged |
+| city | city name | quasi-identifier (city level only) | categorical feature | city level only; no addresses |
+| items | basket size | not personal | feature | kept |
+| order_value_inr | basket value | financial | feature | not logged raw |
+| distance_km | distance to customer | location-derived; quasi-identifier | feature | no addresses stored |
+| prep_time_min | realised kitchen time | not personal | excluded (leakage) | not a model input |
+| rider_load | orders on the rider | operational; no rider identity | feature | rider identity never recorded |
+| weather | weather category | not personal | feature | kept |
+| payment_mode | payment method | financial behaviour | cancel-risk feature | categories only; no account details |
+| promo_used | promo flag | behavioural | feature | kept |
+| delivery_time_min | delivery duration | outcome | ETA target | not a feature; not logged |
+| cancelled | cancellation flag | outcome | cancel-risk target | not a feature; not logged |
+| refund_issued | refund flag | outcome; financial | excluded (leakage) | not a feature |
+
+**customers.csv** (used in Part C segmentation only, not by the API)
+
+| Column | What it holds | Personal or sensitive? | Used by | Handling |
+| --- | --- | --- | --- | --- |
+| customer_id | customer number | pseudonymous | Part C | not logged |
+| city | city name | quasi-identifier | Part C | city level only |
+| monthly_orders | order frequency | behavioural | Part C segments | aggregated only |
+| avg_order_value_inr | average spend | financial behaviour | Part C segments | aggregated only |
+| promo_share | share of promo orders | behavioural | Part C segments | aggregated only |
+| late_night_share | share of late orders | behavioural; reveals routine | Part C segments | aggregated only; never shown per customer |
+
+**Logging.** Each line of `logs/predictions.jsonl` holds a timestamp, a model version, an endpoint, the prediction, a confidence value and a latency. The raw order is never written. The test `contains raw order keys: False` checks this on every run.
+
+**Outputs.** The output guard masks email addresses, ten-digit phone numbers and sixteen-digit card numbers in support answers, and removes links to domains not on the allow-list.
+
+**Limits.** The privacy analysis assumes the data are synthetic. A real deployment would also need consent, retention limits and access controls, which this project does not implement.
