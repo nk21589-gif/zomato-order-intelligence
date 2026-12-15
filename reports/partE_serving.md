@@ -8,7 +8,7 @@
 
 
 
-## 3. Fairness by city (cancel-risk model, threshold 0.12, test set)
+## 3\. Fairness by city (cancel-risk model, threshold 0.12, test set)
 
 
 
@@ -40,6 +40,103 @@ Selection ratio (min divided by max): 0.7000, below the 0.80 line, so the check 
 
 
 
-[Your four points here: the flag and which pair sets the ratio; the equal-opportunity gap and the small number of positives; the false-positive gap in Mumbai; one mitigation and its trade-off.]
+The system fails the fairness check, because the selection ratio is 0.70, below the 0.80 line. This ratio is set by comparing Delhi, which has the lowest selection rate at 12.7 percent, against Mumbai, which has the highest at 18.1 percent of orders.
 
+
+
+Across cities, the true-positive rate varies by 20.1 percentage points, ranging from 0.45 in Bengaluru to 0.66 in Hyderabad. This equal-opportunity gap should be read cautiously, because the positive counts are small (33 in Bengaluru, 25 in Delhi). A single correctly flagged order moves a city's true-positive rate by about 3 points, and a 95 percent confidence interval around a rate of 0.60 with 29 positives spans about ±18 points. Much of the observed spread may therefore be sampling noise rather than systematic disparity.
+
+
+
+On the error side, Mumbai has the highest false-positive rate at 0.155, so customers there receive the largest share of unnecessary confirmation messages.
+
+
+
+One mitigation is a separate probability threshold per city, so that each city reaches a comparable true-positive rate. It has three trade-offs: it breaks the single cost-based business rule, it raises false alarms in cities given lower cutoffs, and it overfits thresholds to small samples. The most serious is sample instability: fitting a separate boundary on 25 to 41 positives per city risks tuning to noise, which would degrade calibration once the system serves live traffic.
+
+
+
+
+
+\## Privacy
+
+
+
+The data are synthetic: no names, phone numbers, email addresses, street addresses or card numbers appear in any file. The table classifies each column as a real deployment would, and records how the models and logs handle it.
+
+
+
+\*\*orders.csv\*\*
+
+
+
+| Column | What it holds | Personal or sensitive? | Used by | Handling |
+
+| --- | --- | --- | --- | --- |
+
+| order\_id | order number | pseudonymous identifier | join key only | never logged |
+
+| customer\_id | customer number | pseudonymous; personal when combined with other columns | Part C join only; not a model input | never logged; excluded from API inputs |
+
+| restaurant\_id | restaurant number | business identifier | restaurant join (cuisine, rating, average prep time) | kept; not personal |
+
+| order\_ts | time of order | quasi-identifier with city | hour features (hour, peak flag) | only the derived features are used; raw time is not logged |
+
+| city | city name | quasi-identifier (city level only) | categorical feature | city level only; no addresses |
+
+| items | basket size | not personal | feature | kept |
+
+| order\_value\_inr | basket value | financial | feature | not logged raw |
+
+| distance\_km | distance to customer | location-derived; quasi-identifier | feature | no addresses stored |
+
+| prep\_time\_min | realised kitchen time | not personal | excluded (leakage) | not a model input |
+
+| rider\_load | orders on the rider | operational; no rider identity | feature | rider identity never recorded |
+
+| weather | weather category | not personal | feature | kept |
+
+| payment\_mode | payment method | financial behaviour | cancel-risk feature | categories only; no account details |
+
+| promo\_used | promo flag | behavioural | feature | kept |
+
+| delivery\_time\_min | delivery duration | outcome | ETA target | not a feature; not logged |
+
+| cancelled | cancellation flag | outcome | cancel-risk target | not a feature; not logged |
+
+| refund\_issued | refund flag | outcome; financial | excluded (leakage) | not a feature |
+
+
+
+\*\*customers.csv\*\* (used in Part C segmentation only, not by the API)
+
+
+
+| Column | What it holds | Personal or sensitive? | Used by | Handling |
+
+| --- | --- | --- | --- | --- |
+
+| customer\_id | customer number | pseudonymous | Part C | not logged |
+
+| city | city name | quasi-identifier | Part C | city level only |
+
+| monthly\_orders | order frequency | behavioural | Part C segments | aggregated only |
+
+| avg\_order\_value\_inr | average spend | financial behaviour | Part C segments | aggregated only |
+
+| promo\_share | share of promo orders | behavioural | Part C segments | aggregated only |
+
+| late\_night\_share | share of late orders | behavioural; reveals routine | Part C segments | aggregated only; never shown per customer |
+
+
+
+\*\*Logging.\*\* Each line of `logs/predictions.jsonl` holds a timestamp, a model version, an endpoint, the prediction, a confidence value and a latency. The raw order is never written. The test `contains raw order keys: False` checks this on every run.
+
+
+
+\*\*Outputs.\*\* The output guard masks email addresses, ten-digit phone numbers and sixteen-digit card numbers in support answers, and removes links to domains not on the allow-list.
+
+
+
+\*\*Limits.\*\* The privacy analysis assumes the data are synthetic. A real deployment would also need consent, retention limits and access controls, which this project does not implement.
 
