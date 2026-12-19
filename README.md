@@ -30,6 +30,13 @@ A capstone project: a delivery-time model, a cancellation-risk model, customer s
 | `golden_set.json` | 16 questions with the policy each should retrieve |
 | `anomaly_truth.csv` | 120 injected anomalous order ids (for scoring only) |
 
+|Environment |
+
+Use Python 3.11 or 3.12. Create and activate a virtual environment, then install:
+
+python - m venv .venv
+python -m pip install -r requirements.txt
+
 ## Reproduction
 
 Run every command from the project root, with the environment active.
